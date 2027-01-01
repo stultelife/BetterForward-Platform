@@ -46,7 +46,7 @@ export default defineConfig({
         const source = readFileSync('scripts/credentials.html', 'utf8')
         const script = source.match(/<script>([\s\S]*?)<\/script>/)[1]
         const firstSection = source.slice(0, source.indexOf('</section>') + 10)
-        const page = firstSection.replace('<head>', '<head><meta http-equiv="Content-Security-Policy" content="connect-src \'none\'; form-action \'none\'">')
+        const page = firstSection.replace("script-src 'unsafe-inline'", "script-src 'self'")
           .replace('<div id="values" hidden>', '<div id="values" hidden><button id="save" type="button">保存到本机</button><p>下载的 JSON 含明文凭据，请转存到密码管理器后移除本地副本。</p>')
           + '</main><script src="/bootstrap-keys.js"></script></body></html>'
         this.emitFile({type:'asset', fileName:'bootstrap-keys.html', source:page})
