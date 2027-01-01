@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import tailwind from '@tailwindcss/vite'
-import { readFileSync, existsSync, cpSync, mkdirSync, appendFileSync } from 'node:fs'
+import { existsSync, cpSync, mkdirSync, appendFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { version } from './package.json'
@@ -42,24 +42,6 @@ export default defineConfig({
     {
       name: 'build-version',
       generateBundle() {
-        // Serve the upstream local credential generator during initial provisioning.
-        const source = readFileSync('scripts/credentials.html', 'utf8')
-        const script = source.match(/<script>([\s\S]*?)<\/script>/)[1]
-        const firstSection = source.slice(0, source.indexOf('</section>') + 10)
-        const page = firstSection.replace("script-src 'unsafe-inline'", "script-src 'self'")
-          .replace('<div id="values" hidden>', '<div id="values" hidden><button id="save" type="button">保存到本机</button><p>下载的 JSON 含明文凭据，请转存到密码管理器后移除本地副本。</p>')
-          + '</main><script src="/bootstrap-keys.js"></script></body></html>'
-        this.emitFile({type:'asset', fileName:'bootstrap-keys.html', source:page})
-        this.emitFile({type:'asset', fileName:'bootstrap-keys.js', source:script + `
-          byId('save').addEventListener('click', () => {
-            if (!byId('admin').value || !byId('key').value) return
-            const record = {site:location.origin,username:'admin',ADMIN_PASSWORD:byId('admin').value,TOKEN_KEY:byId('key').value}
-            const link=document.createElement('a')
-            link.href=URL.createObjectURL(new Blob([JSON.stringify(record,null,2)],{type:'application/json'}))
-            link.download='BetterForward-credentials.json'
-            link.click()
-            setTimeout(()=>URL.revokeObjectURL(link.href),30000)
-          })`})
         this.emitFile({
           type: 'asset',
           fileName: 'version.json',
