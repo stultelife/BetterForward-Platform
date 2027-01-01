@@ -7,7 +7,9 @@ import { execFileSync } from 'node:child_process'
 import { version } from './package.json'
 
 function buildCommit() {
-  let sha = process.env.BETTERFORWARD_COMMIT || process.env.WORKERS_CI_COMMIT_SHA
+  // Workers Builds may provide a short revision. Resolve it from the checked-out tree.
+  const ci = process.env.WORKERS_CI_COMMIT_SHA?.trim()
+  let sha = process.env.BETTERFORWARD_COMMIT?.trim() || (/^[a-f0-9]{40}$/i.test(ci || '') ? ci : '')
   if (!sha) {
     try {
       sha = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
